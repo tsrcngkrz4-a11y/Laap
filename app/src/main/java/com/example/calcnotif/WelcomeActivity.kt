@@ -51,10 +51,10 @@ class WelcomeActivity : Activity() {
             root.addView(Button(this).apply {
                 text = "فتح معلومات التطبيق"
                 setOnClickListener {
-                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.parse("package:$packageName")
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    })
+                    val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    i.data = Uri.parse("package:$packageName")
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(i)
                 }
             })
         }
@@ -66,9 +66,13 @@ class WelcomeActivity : Activity() {
             text = "فتح صفحة إمكانية الوصول"
             setOnClickListener {
                 val i = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS).apply { data = Uri.parse("package:$packageName") }
-                } else Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i)
+                    Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
+                } else {
+                    Intent("android.settings.ACCESSIBILITY_SETTINGS")
+                }
+                i.data = Uri.parse("package:$packageName")
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
             }
         })
 
