@@ -154,7 +154,7 @@ class ConfigActivity : Activity() {
     private fun openAccessibility() {
         val intent = Intent()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            intent.action = Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS
+            intent.action = "android.settings.ACCESSIBILITY_DETAILS_SETTINGS"
             intent.data = Uri.parse("package:$packageName")
         } else {
             intent.action = Settings.ACTION_ACCESSIBILITY_SETTINGS
