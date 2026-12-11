@@ -152,10 +152,15 @@ class ConfigActivity : Activity() {
     override fun onResume() { super.onResume(); updateStatus() }
 
     private fun openAccessibility() {
-        val i = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS).apply { data = Uri.parse("package:$packageName") }
-        } else Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i)
+        val intent = Intent()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            intent.action = Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS
+            intent.data = Uri.parse("package:$packageName")
+        } else {
+            intent.action = Settings.ACTION_ACCESSIBILITY_SETTINGS
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
     }
 
     private fun accessibilityEnabled(): Boolean =
