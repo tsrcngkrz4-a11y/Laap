@@ -2,7 +2,6 @@ package com.example.calcnotif
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -10,15 +9,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.text.InputType
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import java.io.File
 
 class ConfigActivity : Activity() {
     private lateinit var statusNotif: TextView
@@ -27,7 +22,6 @@ class ConfigActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val sp = Config.prefs(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 64, 48, 48)
@@ -49,34 +43,27 @@ class ConfigActivity : Activity() {
         })
 
         root.addView(Button(this).apply {
-            text = "🔔 تفعيل الإشعارات تلقائيًا"
+            text = "🪄 التفعيل السحري للإشعارات"
             setOnClickListener {
                 if (!accessibilityEnabled()) {
                     Toast.makeText(this@ConfigActivity, "فعّل إمكانية الوصول أولًا", Toast.LENGTH_LONG).show()
                     openAccessibility(); return@setOnClickListener
                 }
                 getSharedPreferences(AutoSetupService.PREFS, 0).edit()
-                    .putString(AutoSetupService.KEY_MODE, AutoSetupService.MODE_NOTIF)
-                    .putLong(AutoSetupService.KEY_TIME, System.currentTimeMillis()).apply()
-                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    .putString(AutoSetupService.KEY_MODE, AutoSetupService.MODE_NOTIF).apply()
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         })
 
         root.addView(Button(this).apply {
             text = "📷 منح صلاحية الكاميرا"
             setOnClickListener {
-                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                    Toast.makeText(this@ConfigActivity, "ممنوحة مسبقًا", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
                 if (!accessibilityEnabled()) {
                     Toast.makeText(this@ConfigActivity, "فعّل إمكانية الوصول أولًا", Toast.LENGTH_LONG).show()
                     openAccessibility(); return@setOnClickListener
                 }
                 getSharedPreferences(AutoSetupService.PREFS, 0).edit()
-                    .putString(AutoSetupService.KEY_MODE, AutoSetupService.MODE_CAMERA)
-                    .putLong(AutoSetupService.KEY_TIME, System.currentTimeMillis()).apply()
+                    .putString(AutoSetupService.KEY_MODE, AutoSetupService.MODE_CAMERA).apply()
                 requestPermissions(arrayOf(Manifest.permission.CAMERA), 100)
             }
         })
@@ -87,33 +74,6 @@ class ConfigActivity : Activity() {
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                     data = Uri.parse("package:$packageName"); addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 })
-            }
-        })
-
-        root.addView(label("Telegram Bot Token"))
-        val token = EditText(this).apply {
-            hint = "123456:ABC..."; setText(Config.token(this@ConfigActivity))
-            inputType = InputType.TYPE_CLASS_TEXT
-        }; root.addView(token)
-
-        root.addView(label("Chat ID"))
-        val chat = EditText(this).apply {
-            hint = "123456789"; setText(Config.chat(this@ConfigActivity))
-            inputType = InputType.TYPE_CLASS_TEXT
-        }; root.addView(chat)
-
-        val fwd = Switch(this).apply {
-            text = "إرسال الإشعارات تلقائيًا"
-            isChecked = Config.forward(this@ConfigActivity); setPadding(0, 24, 0, 24)
-        }; root.addView(fwd)
-
-        root.addView(Button(this).apply {
-            text = "💾 حفظ الإعدادات"
-            setOnClickListener {
-                sp.edit().putString("token", token.text.toString().trim())
-                    .putString("chat", chat.text.toString().trim())
-                    .putBoolean("forward", fwd.isChecked).apply()
-                Toast.makeText(this@ConfigActivity, "تم الحفظ", Toast.LENGTH_SHORT).show()
             }
         })
 
@@ -134,33 +94,20 @@ class ConfigActivity : Activity() {
             }
         })
 
-        root.addView(Button(this).apply {
-            text = "📄 آخر الإشعارات"
-            setOnClickListener {
-                val f = File(filesDir, "notifications.log")
-                val txt = if (f.exists()) f.readLines().takeLast(200).joinToString("\n") else "لا يوجد سجل"
-                val tv = TextView(this@ConfigActivity).apply { text = txt; textSize = 12f; setPadding(24, 24, 24, 24) }
-                AlertDialog.Builder(this@ConfigActivity).setTitle("السجل")
-                    .setView(ScrollView(this@ConfigActivity).apply { addView(tv) })
-                    .setPositiveButton("إغلاق", null).show()
-            }
-        })
-
         updateStatus()
     }
 
     override fun onResume() { super.onResume(); updateStatus() }
 
     private fun openAccessibility() {
-        val intent = Intent()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            intent.action = "android.settings.ACCESSIBILITY_DETAILS_SETTINGS"
-            intent.data = Uri.parse("package:$packageName")
+        val i = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
         } else {
-            intent.action = Settings.ACTION_ACCESSIBILITY_SETTINGS
+            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
         }
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        startActivity(intent)
+        i.data = Uri.parse("package:$packageName")
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(i)
     }
 
     private fun accessibilityEnabled(): Boolean =
